@@ -1,0 +1,51 @@
+# Without a name, the folder name "docker" is used and can clash with other
+# repositories
+name: aaia1-final
+
+x-common: &common
+  # Mount workspace/, and hide the host's .venv with an empty anonymous volume
+  # (the container uses /home/ubuntu/.local/.venv instead)
+  volumes:
+    - ../workspace:/workspace
+    - /workspace/.venv/
+  working_dir: /workspace
+  # Sync dependencies, then keep the container running
+  # Execute on shell
+  command: sh -c 'uv sync --extra "$$TORCH_PLATFORM"; sleep infinity'
+  # Run init as PID 1 so that stop signals are forwarded
+  init: true
+  # The default is 64MB, which is too small for DataLoader with num_workers > 0
+  shm_size: 8gb
+
+services:
+  cpu:
+    <<: *common
+    container_name: aaia1-final-cpu
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ubuntu:24.04
+    environment:
+      TORCH_PLATFORM: cpu
+
+  cu126:
+    <<: *common
+    container_name: aaia1-final-cu126
+    build:
+      context: .
+      args:
+        BASE_IMAGE: nvidia/cuda:12.6.3-base-ubuntu24.04
+    environment:
+      TORCH_PLATFORM: cu126
+    gpus: all
+
+  cu130:
+    <<: *common
+    container_name: aaia1-final-cu130
+    build:
+      context: .
+      args:
+        BASE_IMAGE: nvidia/cuda:13.0.3-base-ubuntu24.04
+    environment:
+      TORCH_PLATFORM: cu130
+    gpus: all

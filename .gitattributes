@@ -1,0 +1,75 @@
+# ---------------------------------------------------------
+# Default: detect text files automatically and use LF
+# ---------------------------------------------------------
+*       text=auto eol=lf
+
+# ---------------------------------------------------------
+# Extensions using LF as line feed character
+# ---------------------------------------------------------
+*.txt   text eol=lf
+*.md    text eol=lf
+*.tex   text eol=lf
+*.json  text eol=lf
+*.ipynb text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.csv   text eol=lf
+*.lock  text eol=lf
+*.sh    text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+*.cpp   text eol=lf
+*.hpp   text eol=lf
+*.java  text eol=lf
+*.py    text eol=lf
+*.go    text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.svg   text eol=lf
+
+*.gitignore     text eol=lf
+*.gitattributes text eol=lf
+Dockerfile      text eol=lf
+Dockerfile.*    text eol=lf
+*.Dockerfile    text eol=lf
+*.dockerfile    text eol=lf
+.dockerignore   text eol=lf
+
+Makefile        text eol=lf
+*.mk            text eol=lf
+
+# ---------------------------------------------------------
+# Extensions using CRLF as line feed character
+# ---------------------------------------------------------
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# ---------------------------------------------------------
+# Binary (do not convert line endings)
+# ---------------------------------------------------------
+# Images and documents
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.pdf   binary
+*.zip   binary
+
+# Models and data
+*.pt       binary
+*.pth      binary
+*.ckpt     binary
+*.npy      binary
+*.npz      binary
+*.pkl      binary
+*.parquet  binary
+*.h5       binary
