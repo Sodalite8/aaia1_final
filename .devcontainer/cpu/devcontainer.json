@@ -1,0 +1,23 @@
+{
+  "name": "AAIAⅠ Final Report CPU",
+  "dockerComposeFile": "../../docker/docker-compose.yml",
+  "service": "cpu",
+  // Start only this service, not every service in the compose file
+  "runServices": ["cpu"],
+  "workspaceFolder": "/workspace",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-toolsai.jupyter",
+        "charliermarsh.ruff",
+        "njpwerner.autodocstring",
+        "kevinrose.vsc-python-indent"
+      ],
+      // Must match UV_PROJECT_ENVIRONMENT in the Dockerfile
+      "settings": {
+        "python.defaultInterpreterPath": "/home/ubuntu/.local/.venv/bin/python"
+      }
+    }
+  }
+}
