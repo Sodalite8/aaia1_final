@@ -5,7 +5,7 @@ description = "Add your description here"
 authors = [
     { name = "Sodalite8", email = "08sodium.lithium@gmail.com" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = []
 
 [build-system]
