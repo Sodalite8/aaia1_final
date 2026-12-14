@@ -1,0 +1,13 @@
+[project]
+name = "aaia1-final"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Sodalite8", email = "08sodium.lithium@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
