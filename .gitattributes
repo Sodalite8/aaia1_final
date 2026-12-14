@@ -1,0 +1,43 @@
+# ---------------------------------------------------------
+# Extensions using LF as line feed character
+# ---------------------------------------------------------
+*       text=auto
+*.txt   text eol=lf
+*.md    text eol=lf
+*.tex   text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.csv   text eol=lf
+*.lock  text eol=lf
+*.sh    text eol=lf
+*.c     text eof=lf
+*.cpp   text eof=lf
+*.java  text eof=lf
+*.py    text eol=lf
+*.go    text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+
+# ---------------------------------------------------------
+# Extensions using CRLF as line feed character
+# ---------------------------------------------------------
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# ---------------------------------------------------------
+# Binary (Not convert line feed character)
+# ---------------------------------------------------------
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.pdf   binary
+*.zip   binary
