@@ -21,3 +21,64 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
 ]
+
+# ---------------------------------------------------------
+# Ruff settings (uvx ruff)
+# ---------------------------------------------------------
+[tool.ruff]
+# Maximum line length (full-width characters count as width 2)
+line-length = 80
+
+[tool.ruff.lint]
+# Add the line-too-long rule (E501) to the default rules
+extend-select = ["E501"]
+
+# ---------------------------------------------------------
+# PyTorch and lightning dependencies per environment
+# - CPU version
+# - CUDA 12.6 version
+# - CUDA 13.0 version
+# ---------------------------------------------------------
+[project.optional-dependencies]
+# CPU version
+cpu = ["torch==2.14.1", "lightning==2.6.6"]
+# CUDA 12.6 version
+cu126 = ["torch==2.14.1", "lightning==2.6.6"]
+# CUDA 13.0 version
+cu130 = ["torch==2.14.1", "lightning==2.6.6"]
+
+[tool.uv]
+# Tell uv that the three extras cannot be specified at the same time
+conflicts = [
+  [{ extra = "cpu" }, { extra = "cu126" }, { extra = "cu130" }],
+]
+
+[tool.uv.sources]
+# Switch the source of torch (the indexes below) based on the given extra
+torch = [
+  { index = "pytorch-cpu", extra = "cpu" },
+  { index = "pytorch-cu126", extra = "cu126" },
+  { index = "pytorch-cu130", extra = "cu130" },
+]
+
+# ---------------------------------------------------------
+# Official PyTorch wheel indices
+# ---------------------------------------------------------
+# Index for the CPU version
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# Index for the CUDA 12.6 version
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+# Index for the CUDA 13.0 version
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
