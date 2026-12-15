@@ -107,11 +107,13 @@ def train_and_valid_model(
         patience: Number of epochs without improvement before stopping.
         max_epochs: Maximum number of training epochs.
     """
+
     # Set random seed
     seed_everything(seed)
 
-    # setup data
-    mnist_train = datasets.MNIST(
+    # Load MNIST train data as tensors
+    # each item: (x: (1, 28, 28) float32 in [0, 1], y: int)
+    mnist_train: datasets.MNIST = datasets.MNIST(
         root=data_dir,
         download=True,
         train=True,
@@ -131,16 +133,18 @@ def train_and_valid_model(
         mnist_train, train_set_size, valid_set_size, generator=generator
     )
 
-    train_loader = DataLoader(train_set, batch_size=batch_size)
-    valid_loader = DataLoader(valid_set, batch_size=batch_size)
+    # Build data loaders for the train and valid sets
+    # each batch: (x: (batch_size, 1, 28, 28) float32, y: (batch_size,) int64)
+    train_loader: DataLoader = DataLoader(train_set, batch_size=batch_size)
+    valid_loader: DataLoader = DataLoader(valid_set, batch_size=batch_size)
 
     # Infer the input size from a transformed sample
     # sample: (1, 28, 28), dtype=float32
     sample: Tensor = mnist_train[0][0]
     in_features: int = sample.numel()
 
-    # init the autoencoder
-    model = LitAutoEncoder(
+    # Initialize the autoencoder
+    model: LitAutoEncoder = LitAutoEncoder(
         in_features=in_features,
         hidden_dim=hidden_dim,
         hidden_dim_enc=hidden_dim_enc,
@@ -148,7 +152,8 @@ def train_and_valid_model(
         lr=lr,
     )
 
-    early_stopping = EarlyStopping(
+    # Stop training when val_loss stops improving
+    early_stopping: EarlyStopping = EarlyStopping(
         monitor="val_loss",
         min_delta=min_delta,
         patience=patience,
@@ -156,8 +161,8 @@ def train_and_valid_model(
         mode="min",
     )
 
-    # explicitly set checkpoint directory
-    model_checkpoint = ModelCheckpoint(
+    # Save the best checkpoint by val_loss under experiment_name
+    model_checkpoint: ModelCheckpoint = ModelCheckpoint(
         dirpath=Path(model_dir) / experiment_name,
         filename="best",
         monitor="val_loss",
@@ -165,9 +170,8 @@ def train_and_valid_model(
         mode="min",
     )
 
-    # train the model
-    # (hint: here are some helpful Trainer arguments for rapid idea iteration)
-    trainer = L.Trainer(
+    # Train the model with logs under experiment_name
+    trainer: L.Trainer = L.Trainer(
         logger=CSVLogger(log_dir, experiment_name),
         callbacks=[early_stopping, model_checkpoint],
         max_epochs=max_epochs,
