@@ -10,7 +10,7 @@ def eval_model():
     # setup data
     transform = transforms.ToTensor()
     test_set = datasets.MNIST(
-        root="MNIST", download=True, train=False, transform=transform
+        root="data/raw/MNIST", download=True, train=False, transform=transform
     )
 
     # define any number of nn.Modules

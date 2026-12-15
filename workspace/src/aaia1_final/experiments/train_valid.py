@@ -43,19 +43,19 @@ def train_and_valid_model():
     model = LitAutoEncoder(encoder, decoder)
 
     early_stopping = EarlyStopping(
-        monitor="val_accuracy",
+        monitor="val_loss",
         min_delta=0.00,
         patience=3,
         verbose=False,
-        mode="max",
+        mode="min",
     )
 
     # explicitly set checkpoint directory
     model_checkpoint = ModelCheckpoint(
         dirpath="models/",
-        save_top_k=1,
+        monitor="val_loss",
         mode="min",
-        monitor="val_acuracy",
+        save_top_k=1,
         filename="best.ckpt",
     )
 
