@@ -41,11 +41,11 @@ extend-select = ["E501"]
 # ---------------------------------------------------------
 [project.optional-dependencies]
 # CPU version
-cpu = ["torch==2.14.1", "lightning==2.6.6"]
+cpu = ["torch==2.14.1", "torchvision==0.29.1", "lightning==2.6.6"]
 # CUDA 12.6 version
-cu126 = ["torch==2.14.1", "lightning==2.6.6"]
+cu126 = ["torch==2.14.1", "torchvision==0.29.1", "lightning==2.6.6"]
 # CUDA 13.0 version
-cu130 = ["torch==2.14.1", "lightning==2.6.6"]
+cu130 = ["torch==2.14.1", "torchvision==0.29.1", "lightning==2.6.6"]
 
 [tool.uv]
 # Tell uv that the three extras cannot be specified at the same time
@@ -56,6 +56,11 @@ conflicts = [
 [tool.uv.sources]
 # Switch the source of torch (the indexes below) based on the given extra
 torch = [
+  { index = "pytorch-cpu", extra = "cpu" },
+  { index = "pytorch-cu126", extra = "cu126" },
+  { index = "pytorch-cu130", extra = "cu130" },
+]
+torchvision = [
   { index = "pytorch-cpu", extra = "cpu" },
   { index = "pytorch-cu126", extra = "cu126" },
   { index = "pytorch-cu130", extra = "cu130" },
@@ -81,4 +86,3 @@ explicit = true
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
-
