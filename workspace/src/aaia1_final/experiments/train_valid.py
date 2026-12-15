@@ -1,3 +1,4 @@
+#!python3.14
 import lightning as L
 import torch
 from torch import nn
