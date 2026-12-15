@@ -1,3 +1,10 @@
+# Data directories
+/workspace/data/
+# Log directories
+/workspace/logs/
+# Model directories
+/workspace/models/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
