@@ -31,6 +31,9 @@ class LitAutoEncoder(L.LightningModule):
         # Keep the learning rate as a typed attribute for the optimizer
         self.lr: float = lr
 
+        # Flatten (batch_size, *input_shape) into (batch_size, in_features)
+        self.flatten: nn.Flatten = nn.Flatten()
+
         self.encoder: nn.Sequential = nn.Sequential(
             nn.Linear(in_features, hidden_dim_enc),
             nn.ReLU(),
@@ -65,18 +68,19 @@ class LitAutoEncoder(L.LightningModule):
         """Compute the reconstruction loss for one training batch.
 
         Args:
-            batch: Pair of inputs (batch_size, ...) and labels (batch_size,).
+            batch: Pair of inputs (batch_size, *input_shape) and labels
+                (batch_size,). Inputs are flattened inside the model.
                 The labels are not used.
             batch_idx: Index of the batch in the epoch.
 
         Returns:
             Mean squared error between the reconstruction and the input.
         """
-        # x: (batch_size, ...), dtype=float32
+        # x: (batch_size, *input_shape), dtype=float32
         x: Tensor
         x, _ = batch
         # x: (batch_size, in_features), dtype=float32
-        x = x.view(x.size(0), -1)
+        x = self.flatten(x)
         # z: (batch_size, hidden_dim), dtype=float32
         z: Tensor = self.encoder(x)
         # x_hat: (batch_size, in_features), dtype=float32
@@ -95,15 +99,16 @@ class LitAutoEncoder(L.LightningModule):
         The loss is logged as "val_loss".
 
         Args:
-            batch: Pair of inputs (batch_size, ...) and labels (batch_size,).
+            batch: Pair of inputs (batch_size, *input_shape) and labels
+                (batch_size,). Inputs are flattened inside the model.
                 The labels are not used.
             batch_idx: Index of the batch in the epoch.
         """
-        # x: (batch_size, ...), dtype=float32
+        # x: (batch_size, *input_shape), dtype=float32
         x: Tensor
         x, _ = batch
         # x: (batch_size, in_features), dtype=float32
-        x = x.view(x.size(0), -1)
+        x = self.flatten(x)
         # z: (batch_size, hidden_dim), dtype=float32
         z: Tensor = self.encoder(x)
         # x_hat: (batch_size, in_features), dtype=float32
@@ -118,15 +123,16 @@ class LitAutoEncoder(L.LightningModule):
         The loss is logged as "test_loss".
 
         Args:
-            batch: Pair of inputs (batch_size, ...) and labels (batch_size,).
+            batch: Pair of inputs (batch_size, *input_shape) and labels
+                (batch_size,). Inputs are flattened inside the model.
                 The labels are not used.
             batch_idx: Index of the batch in the epoch.
         """
-        # x: (batch_size, ...), dtype=float32
+        # x: (batch_size, *input_shape), dtype=float32
         x: Tensor
         x, _ = batch
         # x: (batch_size, in_features), dtype=float32
-        x = x.view(x.size(0), -1)
+        x = self.flatten(x)
         # z: (batch_size, hidden_dim), dtype=float32
         z: Tensor = self.encoder(x)
         # x_hat: (batch_size, in_features), dtype=float32
