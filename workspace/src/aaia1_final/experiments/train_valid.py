@@ -17,10 +17,11 @@ from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision import datasets, transforms
 
 from aaia1_final.model_modules.model import LitAutoEncoder
-
-DEFAULT_DATA_DIR: Path = Path("/workspace/data/raw/")
-DEFAULT_MODEL_DIR: Path = Path("/workspace/models/")
-DEFAULT_LOG_DIR: Path = Path("/workspace/logs/")
+from aaia1_final.utils.default_paths import (
+    DEFAULT_DATA_DIR,
+    DEFAULT_LOG_DIR,
+    DEFAULT_MODEL_DIR,
+)
 
 
 def split_train_valid(
