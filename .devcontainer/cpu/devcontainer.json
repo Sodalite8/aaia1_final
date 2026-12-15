@@ -5,6 +5,8 @@
   // Start only this service, not every service in the compose file
   "runServices": ["cpu"],
   "workspaceFolder": "/workspace",
+  // Run on every start. TORCH_PLATFORM is set in docker-compose.yml
+  "postStartCommand": "uv sync --extra \"$TORCH_PLATFORM\"",
   "customizations": {
     "vscode": {
       "extensions": [
