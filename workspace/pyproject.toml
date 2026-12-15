@@ -37,7 +37,7 @@ extend-select = ["E501"]
 # mypy settings
 # ---------------------------------------------------------
 [[tool.mypy.overrides]]
-module = ["torchvision.*"]
+module = ["torchvision.*", "yaml.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------
