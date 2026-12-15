@@ -9,9 +9,9 @@ x-common: &common
     - ../workspace:/workspace
     - /workspace/.venv/
   working_dir: /workspace
-  # Sync dependencies, then keep the container running
-  # Execute on shell
-  command: sh -c 'uv sync --extra "$$TORCH_PLATFORM"; sleep infinity'
+  # Keep the container running. Dependencies are synced by postStartCommand
+  # in devcontainer.json, so that the progress is shown in VS Code.
+  command: sleep infinity
   # Run init as PID 1 so that stop signals are forwarded
   init: true
   # The default is 64MB, which is too small for DataLoader with num_workers > 0
