@@ -18,18 +18,25 @@ from aaia1_final.model_modules.model import LitAutoEncoder
 def train_and_valid_model():
     # setup data
     transform = transforms.ToTensor()
-    train_set = datasets.MNIST(
+    mnist_train = datasets.MNIST(
         root="data/raw/MNIST", download=True, train=True, transform=transform
     )
 
-    # use 20% of training data for validation
-    train_set_size = int(len(train_set) * 0.8)
-    valid_set_size = len(train_set) - train_set_size
+    # use 10% of training data for validation
+    train_valid_set_size = int(len(mnist_train) * 0.1)
+    train_set_size = int(train_valid_set_size * 0.8)
+    valid_set_size = train_valid_set_size - train_set_size
 
-    # split the train set into two
-    seed = torch.Generator().manual_seed(42)
+    g0 = torch.Generator().manual_seed(42)
+    # Extract 20% data of MNIST train data
+    train_valid_set, _ = data.random_split(
+        mnist_train,
+        [train_valid_set_size, len(mnist_train) - train_valid_set_size],
+        generator=g0,
+    )
+    # Split 20% data into train set and valid set
     train_set, valid_set = data.random_split(
-        train_set, [train_set_size, valid_set_size], generator=seed
+        train_valid_set, [train_set_size, valid_set_size], generator=g0
     )
 
     train_loader = DataLoader(train_set)
