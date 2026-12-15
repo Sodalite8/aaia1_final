@@ -1,3 +1,4 @@
+#!python3.14
 from lightning import Trainer
 from torch import nn
 from torch.utils.data import DataLoader
