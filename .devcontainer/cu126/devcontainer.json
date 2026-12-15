@@ -7,6 +7,9 @@
   "workspaceFolder": "/workspace",
   // Run on every start. TORCH_PLATFORM is set in docker-compose.yml
   "postStartCommand": "uv sync --extra \"$TORCH_PLATFORM\"",
+  // Wait for the sync before VS Code finishes connecting, so that terminals
+  // and the Python extension find the virtual environment
+  "waitFor": "postStartCommand",
   "customizations": {
     "vscode": {
       "extensions": [
