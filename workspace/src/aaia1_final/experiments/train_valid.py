@@ -1,4 +1,7 @@
 #!python3.14
+from collections.abc import Sized
+from typing import cast
+
 import lightning as L
 import torch
 from lightning import seed_everything
@@ -34,7 +37,7 @@ def split_train_valid(
     """
 
     # Validate that the requested sizes fit in the dataset
-    dataset_size: int = len(dataset)
+    dataset_size: int = len(cast(Sized, dataset))
     if train_size < 0 or valid_size < 0:
         raise ValueError(
             "train_size and valid_size must be non-negative, "
