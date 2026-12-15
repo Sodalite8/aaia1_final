@@ -63,7 +63,7 @@ def train_and_valid_model():
         monitor="val_loss",
         mode="min",
         save_top_k=1,
-        filename="best.ckpt",
+        filename="best",
     )
 
     # train the model
