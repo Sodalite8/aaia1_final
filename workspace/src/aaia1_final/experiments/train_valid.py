@@ -9,11 +9,55 @@ from lightning.pytorch.callbacks.early_stopping import (
 )
 from lightning.pytorch.loggers import CSVLogger
 from torch import nn
-from torch.utils import data
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision import datasets, transforms
 
 from aaia1_final.model_modules.model import LitAutoEncoder
+
+
+def split_train_valid(
+    dataset: Dataset,
+    train_size: int,
+    valid_size: int,
+    generator: torch.Generator | None = None,
+) -> tuple[Subset, Subset]:
+    """Randomly sample disjoint train and valid subsets from dataset.
+
+    Args:
+        dataset: Source dataset.
+        train_size: Number of items in the train subset.
+        valid_size: Number of items in the valid subset.
+        generator: Random generator for reproducibility.
+
+    Returns:
+        Train subset and valid subset of the source dataset.
+    """
+
+    # Validate that the requested sizes fit in the dataset
+    dataset_size: int = len(dataset)
+    if train_size < 0 or valid_size < 0:
+        raise ValueError(
+            "train_size and valid_size must be non-negative, "
+            f"but got {train_size} and {valid_size}"
+        )
+    if train_size + valid_size > dataset_size:
+        raise ValueError(
+            f"train_size + valid_size must be at most {dataset_size}, "
+            f"but got {train_size + valid_size}"
+        )
+
+    # Shuffle all indices once
+    # indices: (dataset_size,), dtype=int64
+    indices: torch.Tensor = torch.randperm(dataset_size, generator=generator)
+
+    # Take the head for train and the following part for valid
+    # train_indices: (train_size,), valid_indices: (valid_size,)
+    train_indices: list[int] = indices[:train_size].tolist()
+    valid_indices: list[int] = indices[
+        train_size : train_size + valid_size
+    ].tolist()
+
+    return Subset(dataset, train_indices), Subset(dataset, valid_indices)
 
 
 def train_and_valid_model(seed: int = 8):
@@ -21,26 +65,24 @@ def train_and_valid_model(seed: int = 8):
     seed_everything(seed)
 
     # setup data
-    transform = transforms.ToTensor()
     mnist_train = datasets.MNIST(
-        root="data/raw/MNIST", download=True, train=True, transform=transform
+        root="data/raw/MNIST",
+        download=True,
+        train=True,
+        transform=transforms.ToTensor(),
     )
 
-    # use 10% of training data for validation
-    train_valid_set_size = int(len(mnist_train) * 0.1)
-    train_set_size = int(train_valid_set_size * 0.8)
-    valid_set_size = train_valid_set_size - train_set_size
+    # Use 10% of MNIST train data, split into train:valid = 8:2
+    train_valid_set_size: int = int(len(mnist_train) * 0.1)
+    train_set_size: int = int(train_valid_set_size * 0.8)
+    valid_set_size: int = train_valid_set_size - train_set_size
 
-    g0 = torch.Generator().manual_seed(42)
-    # Extract 20% data of MNIST train data
-    train_valid_set, _ = data.random_split(
-        mnist_train,
-        [train_valid_set_size, len(mnist_train) - train_valid_set_size],
-        generator=g0,
-    )
-    # Split 20% data into train set and valid set
-    train_set, valid_set = data.random_split(
-        train_valid_set, [train_set_size, valid_set_size], generator=g0
+    # Sample disjoint train and valid sets with the given seed
+    generator: torch.Generator = torch.Generator().manual_seed(seed)
+    train_set: Subset
+    valid_set: Subset
+    train_set, valid_set = split_train_valid(
+        mnist_train, train_set_size, valid_set_size, generator=generator
     )
 
     train_loader = DataLoader(train_set)
