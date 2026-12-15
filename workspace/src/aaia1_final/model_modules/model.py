@@ -28,6 +28,9 @@ class LitAutoEncoder(L.LightningModule):
         super().__init__()
         self.save_hyperparameters()
 
+        # Keep the learning rate as a typed attribute for the optimizer
+        self.lr: float = lr
+
         self.encoder: nn.Sequential = nn.Sequential(
             nn.Linear(in_features, hidden_dim_enc),
             nn.ReLU(),
@@ -136,9 +139,7 @@ class LitAutoEncoder(L.LightningModule):
         """Create the optimizer for training.
 
         Returns:
-            Adam optimizer using the learning rate in hparams.lr.
+            Adam optimizer using the learning rate in self.lr.
         """
-        optimizer: optim.Optimizer = optim.Adam(
-            self.parameters(), lr=self.hparams.lr
-        )
+        optimizer: optim.Optimizer = optim.Adam(self.parameters(), lr=self.lr)
         return optimizer
