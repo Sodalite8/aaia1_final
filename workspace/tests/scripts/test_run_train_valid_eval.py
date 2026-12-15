@@ -1,3 +1,4 @@
+#!python3.14
 import importlib.util
 import inspect
 from importlib.machinery import ModuleSpec

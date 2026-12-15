@@ -1,3 +1,4 @@
+#!python3.14
 import pytest
 import torch
 from torch import Tensor
