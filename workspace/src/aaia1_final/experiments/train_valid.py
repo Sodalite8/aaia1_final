@@ -1,5 +1,6 @@
 #!python3.14
 from collections.abc import Sized
+from pathlib import Path
 from typing import cast
 
 import lightning as L
@@ -11,11 +12,15 @@ from lightning.pytorch.callbacks.early_stopping import (
     EarlyStoppingReason,
 )
 from lightning.pytorch.loggers import CSVLogger
-from torch import nn
+from torch import Tensor
 from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision import datasets, transforms
 
 from aaia1_final.model_modules.model import LitAutoEncoder
+
+DEFAULT_DATA_DIR: Path = Path("/workspace/data/raw/")
+DEFAULT_MODEL_DIR: Path = Path("/workspace/models/")
+DEFAULT_LOG_DIR: Path = Path("/workspace/logs/")
 
 
 def split_train_valid(
@@ -63,21 +68,59 @@ def split_train_valid(
     return Subset(dataset, train_indices), Subset(dataset, valid_indices)
 
 
-def train_and_valid_model(seed: int = 8):
+def train_and_valid_model(
+    data_dir: str | Path = DEFAULT_DATA_DIR,
+    model_dir: str | Path = DEFAULT_MODEL_DIR,
+    log_dir: str | Path = DEFAULT_LOG_DIR,
+    experiment_name: str = "my_experiment",
+    seed: int = 8,
+    data_ratio: float = 0.1,
+    train_ratio: float = 0.8,
+    batch_size: int = 1,
+    hidden_dim: int = 3,
+    hidden_dim_enc: int = 64,
+    hidden_dim_dec: int = 64,
+    lr: float = 1e-3,
+    min_delta: float = 0.0,
+    patience: int = 3,
+    max_epochs: int = 10,
+) -> None:
+    """Train the autoencoder on MNIST and keep the best checkpoint.
+
+    Args:
+        data_dir: Directory where MNIST is downloaded.
+        model_dir: Directory where the best checkpoint is saved under
+            the experiment_name subdirectory.
+        log_dir: Directory where the CSV logs are saved under
+            the experiment_name subdirectory.
+        experiment_name: Name of the subdirectory of model_dir and log_dir.
+        seed: Random seed for training and data splitting.
+        data_ratio: Ratio of MNIST train data to use.
+        train_ratio: Ratio of train data within the used data.
+            The rest is used for validation.
+        batch_size: Number of samples per batch.
+        hidden_dim: Dimension of the latent representation.
+        hidden_dim_enc: Number of hidden units in the encoder.
+        hidden_dim_dec: Number of hidden units in the decoder.
+        lr: Learning rate of the Adam optimizer.
+        min_delta: Minimum improvement of val_loss for early stopping.
+        patience: Number of epochs without improvement before stopping.
+        max_epochs: Maximum number of training epochs.
+    """
     # Set random seed
     seed_everything(seed)
 
     # setup data
     mnist_train = datasets.MNIST(
-        root="data/raw/MNIST",
+        root=data_dir,
         download=True,
         train=True,
         transform=transforms.ToTensor(),
     )
 
-    # Use 10% of MNIST train data, split into train:valid = 8:2
-    train_valid_set_size: int = int(len(mnist_train) * 0.1)
-    train_set_size: int = int(train_valid_set_size * 0.8)
+    # Use data_ratio of MNIST train data, split it by train_ratio
+    train_valid_set_size: int = int(len(mnist_train) * data_ratio)
+    train_set_size: int = int(train_valid_set_size * train_ratio)
     valid_set_size: int = train_valid_set_size - train_set_size
 
     # Sample disjoint train and valid sets with the given seed
@@ -88,8 +131,8 @@ def train_and_valid_model(seed: int = 8):
         mnist_train, train_set_size, valid_set_size, generator=generator
     )
 
-    train_loader = DataLoader(train_set)
-    valid_loader = DataLoader(valid_set)
+    train_loader = DataLoader(train_set, batch_size=batch_size)
+    valid_loader = DataLoader(valid_set, batch_size=batch_size)
 
     # Infer the input size from a transformed sample
     # sample: (1, 28, 28), dtype=float32
@@ -99,23 +142,23 @@ def train_and_valid_model(seed: int = 8):
     # init the autoencoder
     model = LitAutoEncoder(
         in_features=in_features,
-        hidden_dim=3,
-        hidden_dim_enc=64,
-        hidden_dim_dec=64,
-        lr=1e-3,
+        hidden_dim=hidden_dim,
+        hidden_dim_enc=hidden_dim_enc,
+        hidden_dim_dec=hidden_dim_dec,
+        lr=lr,
     )
 
     early_stopping = EarlyStopping(
         monitor="val_loss",
-        min_delta=0.00,
-        patience=3,
+        min_delta=min_delta,
+        patience=patience,
         verbose=False,
         mode="min",
     )
 
     # explicitly set checkpoint directory
     model_checkpoint = ModelCheckpoint(
-        dirpath="models/",
+        dirpath=Path(model_dir) / experiment_name,
         filename="best",
         monitor="val_loss",
         save_top_k=1,
@@ -125,9 +168,9 @@ def train_and_valid_model(seed: int = 8):
     # train the model
     # (hint: here are some helpful Trainer arguments for rapid idea iteration)
     trainer = L.Trainer(
-        logger=CSVLogger("logs", "my_experiment"),
+        logger=CSVLogger(log_dir, experiment_name),
         callbacks=[early_stopping, model_checkpoint],
-        max_epochs=10,
+        max_epochs=max_epochs,
     )
     trainer.fit(
         model=model,
