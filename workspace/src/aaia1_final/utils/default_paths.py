@@ -1,3 +1,4 @@
+#!python3.14
 from pathlib import Path
 
 DEFAULT_DATA_DIR: Path = Path("/workspace/data/raw/")

@@ -1,3 +1,4 @@
+#!python3.14
 import math
 from typing import Any
 
