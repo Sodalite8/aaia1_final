@@ -135,8 +135,12 @@ def train_and_valid_model(
 
     # Build data loaders for the train and valid sets
     # each batch: (x: (batch_size, 1, 28, 28) float32, y: (batch_size,) int64)
-    train_loader: DataLoader = DataLoader(train_set, batch_size=batch_size)
-    valid_loader: DataLoader = DataLoader(valid_set, batch_size=batch_size)
+    train_loader: DataLoader = DataLoader(
+        train_set, batch_size=batch_size, shuffle=True
+    )
+    valid_loader: DataLoader = DataLoader(
+        valid_set, batch_size=batch_size, shuffle=False
+    )
 
     # Infer the input size from a transformed sample
     # sample: (1, 28, 28), dtype=float32
