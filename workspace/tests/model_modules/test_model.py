@@ -153,6 +153,24 @@ def test_training_step_returns_mse_and_logs_it(
     assert logged["train_loss"] is loss
 
 
+def test_training_step_accepts_flattened_inputs(
+    model: LitAutoEncoder,
+    batch: tuple[Tensor, Tensor],
+    logged: dict[str, Tensor],
+) -> None:
+    # Flatten the image-like inputs in advance
+    inputs: Tensor
+    labels: Tensor
+    inputs, labels = batch
+    # flat_inputs: (BATCH_SIZE, IN_FEATURES), dtype=float32
+    flat_inputs: Tensor = inputs.reshape(BATCH_SIZE, IN_FEATURES)
+
+    # Image-like and flattened inputs must give the same loss
+    image_loss: Tensor = model.training_step(batch, 0)
+    flat_loss: Tensor = model.training_step((flat_inputs, labels), 0)
+    torch.testing.assert_close(flat_loss, image_loss)
+
+
 def test_training_step_produces_gradients_for_all_parameters(
     model: LitAutoEncoder,
     batch: tuple[Tensor, Tensor],
