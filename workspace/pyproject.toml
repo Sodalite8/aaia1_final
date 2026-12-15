@@ -34,6 +34,13 @@ line-length = 80
 extend-select = ["E501"]
 
 # ---------------------------------------------------------
+# mypy settings
+# ---------------------------------------------------------
+[[tool.mypy.overrides]]
+module = ["torchvision.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------
 # PyTorch and lightning dependencies per environment
 # - CPU version
 # - CUDA 12.6 version
