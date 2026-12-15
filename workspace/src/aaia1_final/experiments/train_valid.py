@@ -91,12 +91,19 @@ def train_and_valid_model(seed: int = 8):
     train_loader = DataLoader(train_set)
     valid_loader = DataLoader(valid_set)
 
-    # define any number of nn.Modules
-    encoder = nn.Sequential(nn.Linear(28 * 28, 64), nn.ReLU(), nn.Linear(64, 3))
-    decoder = nn.Sequential(nn.Linear(3, 64), nn.ReLU(), nn.Linear(64, 28 * 28))
+    # Infer the input size from a transformed sample
+    # sample: (1, 28, 28), dtype=float32
+    sample: Tensor = mnist_train[0][0]
+    in_features: int = sample.numel()
 
     # init the autoencoder
-    model = LitAutoEncoder(encoder, decoder)
+    model = LitAutoEncoder(
+        in_features=in_features,
+        hidden_dim=3,
+        hidden_dim_enc=64,
+        hidden_dim_dec=64,
+        lr=1e-3,
+    )
 
     early_stopping = EarlyStopping(
         monitor="val_loss",
