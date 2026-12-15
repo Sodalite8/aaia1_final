@@ -106,17 +106,17 @@ def train_and_valid_model(seed: int = 8):
     # explicitly set checkpoint directory
     model_checkpoint = ModelCheckpoint(
         dirpath="models/",
-        monitor="val_loss",
-        mode="min",
-        save_top_k=1,
         filename="best",
+        monitor="val_loss",
+        save_top_k=1,
+        mode="min",
     )
 
     # train the model
     # (hint: here are some helpful Trainer arguments for rapid idea iteration)
     trainer = L.Trainer(
-        callbacks=[early_stopping, model_checkpoint],
         logger=CSVLogger("logs", "my_experiment"),
+        callbacks=[early_stopping, model_checkpoint],
         max_epochs=10,
     )
     trainer.fit(
