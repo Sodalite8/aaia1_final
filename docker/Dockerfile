@@ -26,3 +26,8 @@ ENV UV_PROJECT_ENVIRONMENT=/home/ubuntu/.local/.venv \
 
 # The ubuntu user (UID 1000) already exists in both base images
 USER ubuntu
+
+# Activate the virtual environment in interactive shells once it exists
+# (it is created by uv sync after the container starts)
+RUN echo '[ -f "$VIRTUAL_ENV/bin/activate" ] && . "$VIRTUAL_ENV/bin/activate"' \
+    >> /home/ubuntu/.bashrc
