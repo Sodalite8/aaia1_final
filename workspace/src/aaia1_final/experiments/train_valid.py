@@ -1,6 +1,7 @@
 #!python3.14
 import lightning as L
 import torch
+from lightning import seed_everything
 from lightning.pytorch.callbacks import ModelCheckpoint
 from lightning.pytorch.callbacks.early_stopping import (
     EarlyStopping,
@@ -15,7 +16,10 @@ from torchvision import datasets, transforms
 from aaia1_final.model_modules.model import LitAutoEncoder
 
 
-def train_and_valid_model():
+def train_and_valid_model(seed: int = 8):
+    # Set random seed
+    seed_everything(seed)
+
     # setup data
     transform = transforms.ToTensor()
     mnist_train = datasets.MNIST(

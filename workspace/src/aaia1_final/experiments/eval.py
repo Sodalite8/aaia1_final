@@ -1,5 +1,5 @@
 #!python3.14
-from lightning import Trainer
+from lightning import Trainer, seed_everything
 from torch import nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
@@ -7,7 +7,10 @@ from torchvision import datasets, transforms
 from aaia1_final.model_modules.model import LitAutoEncoder
 
 
-def eval_model():
+def eval_model(seed: int = 8):
+    # Set random seed
+    seed_everything(seed)
+    
     # setup data
     transform = transforms.ToTensor()
     test_set = datasets.MNIST(
