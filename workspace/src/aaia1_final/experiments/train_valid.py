@@ -16,13 +16,6 @@ from aaia1_final.model_modules.model import LitAutoEncoder
 
 
 def train_and_valid_model():
-    # define any number of nn.Modules (or use your current ones)
-    encoder = nn.Sequential(nn.Linear(28 * 28, 64), nn.ReLU(), nn.Linear(64, 3))
-    decoder = nn.Sequential(nn.Linear(3, 64), nn.ReLU(), nn.Linear(64, 28 * 28))
-
-    # init the autoencoder
-    model = LitAutoEncoder(encoder, decoder)
-
     # setup data
     transform = transforms.ToTensor()
     train_set = datasets.MNIST(
@@ -42,6 +35,13 @@ def train_and_valid_model():
     train_loader = DataLoader(train_set)
     valid_loader = DataLoader(valid_set)
 
+    # define any number of nn.Modules
+    encoder = nn.Sequential(nn.Linear(28 * 28, 64), nn.ReLU(), nn.Linear(64, 3))
+    decoder = nn.Sequential(nn.Linear(3, 64), nn.ReLU(), nn.Linear(64, 28 * 28))
+
+    # init the autoencoder
+    model = LitAutoEncoder(encoder, decoder)
+
     early_stopping = EarlyStopping(
         monitor="val_accuracy",
         min_delta=0.00,
@@ -51,13 +51,20 @@ def train_and_valid_model():
     )
 
     # explicitly set checkpoint directory
-    model_checkpoint = ModelCheckpoint(dirpath="models/")
+    model_checkpoint = ModelCheckpoint(
+        dirpath="models/",
+        save_top_k=1,
+        mode="min",
+        monitor="val_acuracy",
+        filename="best.ckpt",
+    )
 
     # train the model
     # (hint: here are some helpful Trainer arguments for rapid idea iteration)
     trainer = L.Trainer(
         callbacks=[early_stopping, model_checkpoint],
         logger=CSVLogger("logs", "my_experiment"),
+        max_epochs=10,
     )
     trainer.fit(
         model=model,
